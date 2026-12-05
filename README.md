@@ -1,19 +1,99 @@
-# React + Vite
+# Countries Explorer
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A clean, responsive React + Vite application for browsing, searching, and exploring country information loaded from `countries.json`.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Live Search & Filtering**: Search countries by name, capital, ISO code, region, or currency, and filter results by region (`Africa`, `Americas`, `Asia`, `Europe`, `Oceania`).
+- **Sorting**: Sort countries alphabetically (`A–Z`, `Z–A`) or by population (`High–Low`, `Low–High`).
+- **UI State Handling**: Dedicated loading, empty search results, and error/retry states (`LoadingView`, `EmptyView`, `ErrorView`).
+- **Detail Routes**: Click any country card to view `/country/:code` with full stats (`Capital`, `Population`, `Region`, `Currency`) and related countries from the same region.
+- **Responsive Light UI**: Clean card grid layout with graceful flag image fallback when offline.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- **React 19**
+- **Vite 8** (with custom `countriesDataPlugin` serving `countries.json` at `/countries.json`)
+- **Oxlint** for linting
+- **Plain CSS** (`src/index.css` and `src/App.css`)
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Project Structure
 
-## Expanding the Oxlint configuration
+```text
+countries-explorer/
+├── countries.json              # Country dataset (40 countries)
+├── vercel.json                 # Vercel SPA rewrite & headers config
+├── vite.config.js              # Vite config + countries.json plugin
+├── package.json
+└── src/
+    ├── App.jsx                 # Main app state, filtering, and routing
+    ├── App.css
+    ├── index.css
+    ├── hooks/
+    │   ├── useCountries.js     # Fetch /countries.json with loading/error/retry
+    │   └── useRouter.js        # Lightweight History API router (/ and /country/:code)
+    ├── utils/
+    │   └── format.js           # Number formatting and flag URL helpers
+    └── components/
+        ├── CountryCard.jsx     # Reusable country card component
+        ├── CountryDetail.jsx   # Country detail route view
+        ├── Icons.jsx           # Inline SVG icons
+        ├── Navbar.jsx          # Sticky top navigation bar
+        ├── SearchBar.jsx       # Search input, sort select, and region tabs
+        └── StatusMessage.jsx   # Loading, empty, and error views
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Data Format (`countries.json`)
+
+Each entry inside the `countries` array follows this structure:
+
+```json
+{
+  "countries": [
+    {
+      "name": "France",
+      "code": "FR",
+      "capital": "Paris",
+      "region": "Europe",
+      "population": 65273511,
+      "currency": "EUR"
+    }
+  ]
+}
+```
+
+## Getting Started
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+3. Run the linter:
+   ```bash
+   npm run lint
+   ```
+
+4. Build for production:
+   ```bash
+   npm run build
+   ```
+
+5. Preview the production build locally:
+   ```bash
+   npm run preview
+   ```
+
+## Deploying to Vercel
+
+This project includes `vercel.json` with SPA routing rewrites so direct visits or page refreshes on `/country/:code` work properly.
+
+- Push the repository to GitHub and import it on [Vercel](https://vercel.com), or deploy directly from the terminal:
+  ```bash
+  npx vercel --prod
+  ```

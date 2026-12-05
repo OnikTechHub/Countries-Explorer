@@ -6,15 +6,7 @@ import babel from '@rolldown/plugin-babel'
 import { defineConfig } from 'vite'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const externalDataPath = './countries.json'
-const localDataPath = path.resolve(__dirname, 'countries.json')
-
-function getCountriesFile() {
-  if (fs.existsSync(externalDataPath)) {
-    return externalDataPath
-  }
-  return localDataPath
-}
+const countriesFile = path.resolve(__dirname, 'countries.json')
 
 function countriesDataPlugin() {
   const handleJsonRequest = (req, res, next) => {
@@ -22,7 +14,7 @@ function countriesDataPlugin() {
       return next()
     }
     try {
-      const json = fs.readFileSync(getCountriesFile(), 'utf-8')
+      const json = fs.readFileSync(countriesFile, 'utf-8')
       res.setHeader('Content-Type', 'application/json; charset=utf-8')
       res.setHeader('Cache-Control', 'no-store')
       res.end(json)
@@ -41,12 +33,11 @@ function countriesDataPlugin() {
       server.middlewares.use('/countries.json', handleJsonRequest)
     },
     generateBundle() {
-      const file = getCountriesFile()
-      if (fs.existsSync(file)) {
+      if (fs.existsSync(countriesFile)) {
         this.emitFile({
           type: 'asset',
           fileName: 'countries.json',
-          source: fs.readFileSync(file, 'utf-8'),
+          source: fs.readFileSync(countriesFile, 'utf-8'),
         })
       }
     },
